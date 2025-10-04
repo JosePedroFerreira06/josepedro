@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Candidatos a Exoplanetas - Kepler (KOI)</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&family=Roboto:wght@300;400&display=swap" rel="stylesheet">
+
+<style>
+  /* --- Estilos Globais e Reset --- */
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: #0d1117; /* Fundo escuro sutil, remetendo ao espaço */
+    color: #e6edf3; /* Texto claro para contraste */
+    padding: 20px;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  h1 {
+    font-family: 'Montserrat', sans-serif;
+    text-align: center;
+    margin-bottom: 30px;
+    color: #58a6ff; /* Azul vibrante para destaque */
+    font-size: 2.5em;
+    text-shadow: 0 0 10px rgba(88, 166, 255, 0.5); /* Sombra suave para glow */
+  }
+
+  /* --- Estilo da Tabela --- */
+  table {
+    width: 100%;
+    max-width: 1200px; /* Largura máxima da tabela */
+    margin: 0 auto;
+    border-collapse: collapse;
+    background: #161b22; /* Fundo mais escuro para a tabela */
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4); /* Sombra mais pronunciada */
+    overflow-x: auto;
+    display: block;
+    border-radius: 12px; /* Cantos mais arredondados */
+  }
+
+  th, td {
+    border: 1px solid #30363d; /* Borda suave entre células */
+    padding: 12px 15px;
+    text-align: center;
+    font-size: 14px;
+    white-space: nowrap;
+    color: #c9d1d9; /* Cor de texto padrão da tabela */
+  }
+
+  th {
+    background: #238636; /* Verde um pouco mais escuro para cabeçalhos */
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    font-weight: 600; /* Um pouco mais encorpado */
+    text-transform: uppercase; /* Maiúsculas para clareza */
+    letter-spacing: 0.5px;
+  }
+
+  tr:nth-child(even) {
+    background-color: #1a2028; /* Linhas pares com cor diferente */
+  }
+
+  tr:hover {
+    background-color: #21262d; /* Hover mais escuro e sutil */
+    cursor: pointer;
+    transform: translateY(-2px); /* Pequeno efeito de elevação */
+    transition: all 0.2s ease-in-out;
+  }
+
+  #carregando {
+    text-align: center;
+    font-size: 1.3em;
+    color: #8b949e; /* Cinza suave */
+    margin-bottom: 20px;
+    padding: 15px;
+    background-color: #161b22;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  /* --- Estilos do Modal (Aprimorados) --- */
+  .modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.85); /* Fundo mais escuro e opaco */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(8px); /* Blur mais intenso */
+    opacity: 0; /* Começa invisível */
+    visibility: hidden; /* Escondido para não interagir */
+    transition: opacity 0.3s ease-out, visibility 0.3s ease-out; /* Transição de fade */
+  }
+
+  .modal.show { /* Classe para mostrar o modal */
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-content {
+    background-color: #161b22; /* Fundo do modal mais escuro */
+    color: #e6edf3;
+    margin: auto;
+    padding: 35px;
+    border: 1px solid #30363d;
+    width: 90%;
+    max-width: 950px; /* Aumentei um pouco a largura máxima */
+    border-radius: 15px; /* Mais arredondado */
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6); /* Sombra mais profunda */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px; /* Mais espaço entre globo e info */
+    position: relative;
+    transform: translateY(20px); /* Começa um pouco abaixo */
+    opacity: 0;
+    transition: transform 0.3s ease-out, opacity 0.3s ease-out; /* Transição para o conteúdo */
+  }
+
+  .modal.show .modal-content {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .close-button {
+    color: #8b949e;
+    position: absolute;
+    top: 15px;
+    right: 20px;
+    font-size: 40px; /* Botão maior */
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .close-button:hover,
+  .close-button:focus {
+    color: #c9d1d9;
+    transform: rotate(90deg); /* Efeito ao fechar */
+  }
+
+  .globe-container {
+    flex: 1;
+    min-width: 280px; /* Aumentei um pouco o min-width */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    padding: 25px; /* Mais padding */
+    background-color: #0a0a1a; /* Cor base muito escura para o espaço */
+    background-image:
+      /* Estrelas pequenas e distantes (camadas de repetição com diferentes tamanhos/posições) */
+      radial-gradient(circle at 10% 20%, rgba(255,255,255,0.7) 1px, transparent 1px),
+      radial-gradient(circle at 30% 70%, rgba(255,255,255,0.7) 1px, transparent 1px),
+      radial-gradient(circle at 50% 10%, rgba(255,255,255,0.7) 1px, transparent 1px),
+      radial-gradient(circle at 70% 80%, rgba(255,255,255,0.7) 1px, transparent 1px),
+      radial-gradient(circle at 90% 40%, rgba(255,255,255,0.7) 1px, transparent 1px),
+
+      /* Estrelas pequenas e médias (outra camada para maior densidade) */
+      radial-gradient(circle at 5% 50%, rgba(255,255,255,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 25% 90%, rgba(255,255,255,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 45% 30%, rgba(255,255,255,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 65% 0%, rgba(255,255,255,0.5) 1px, transparent 1px),
+      radial-gradient(circle at 85% 60%, rgba(255,255,255,0.5) 1px, transparent 1px),
+
+      /* Estrelas médias */
+      radial-gradient(circle at 15% 40%, rgba(255,255,255,0.9) 2px, transparent 2px),
+      radial-gradient(circle at 80% 20%, rgba(255,255,255,0.9) 2px, transparent 2px),
+
+      /* Estrelas grandes e brilhantes */
+      radial-gradient(circle at 60% 90%, rgba(255,255,255,1) 3px, transparent 3px),
+      radial-gradient(circle at 40% 5%, rgba(255,255,255,1) 3px, transparent 3px);
+
+    background-repeat: repeat;
+    background-size:
+      100px 100px, 120px 120px, 110px 110px, 90px 90px, 130px 130px,
+      80px 80px, 100px 100px, 95px 95px, 115px 115px, 85px 85px,
+      150px 150px, 170px 170px,
+      200px 200px, 220px 220px;
+    background-position:
+      10% 20%, 30% 70%, 50% 10%, 70% 80%, 90% 40%,
+      5% 50%, 25% 90%, 45% 30%, 65% 0%, 85% 60%,
+      15% 40%, 80% 20%,
+      60% 90%, 40% 5%;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.7); /* Sombra interna para o container */
+  }
+
+  .planet-globe {
+    width: 220px; /* Globo um pouco maior */
+    height: 220px;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 60px rgba(0,0,0,0.9), /* Sombra interna mais forte */
+      0 0 40px rgba(88, 166, 255, 0.4); /* Brilho externo sutil, cor do h1 */
+    border: 2px solid rgba(88, 166, 255, 0.2); /* Borda sutil de neon */
+  }
+
+  /* Pseudo-elemento para ILUMINAÇÃO e SOMBRA 3D (APRIMORADO) */
+  .planet-globe::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 75% 25%, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 50%), /* Ponto de luz */
+      radial-gradient(circle at 25% 75%, rgba(0,0,0,0.5) 0%, rgba(0,0,0,0) 50%), /* Sombra geral */
+      radial-gradient(circle at 50% 0%, rgba(0,0,0,0.7) 0%, transparent 28%), /* Escurecimento polar (topo) */
+      radial-gradient(circle at 50% 100%, rgba(0,0,0,0.7) 0%, transparent 28%); /* Escurecimento polar (base) */
+    z-index: 2;
+    mix-blend-mode: overlay;
+  }
+
+  /* Pseudo-elemento para a TEXTURA PRETA GIRATÓRIA (incluindo as linhas tipo basquete APRIMORADAS) */
+  .planet-globe::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-image:
+      
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.07) 0px, rgba(0,0,0,0.07) 1px, transparent 2px, transparent 10px), /* Linhas horizontais sutis */
+      repeating-radial-gradient(circle at center, rgba(0,0,0,0.04) 0px, rgba(0,0,0,0.1) 5px, transparent 10px, transparent 20px); /* Manchas / nuvens sutis */
+    
+    background-size: 200% 100%, 200% 100%, 200% 100%;
+    
+    animation: rotateGlobe 25s linear infinite;
+    mix-blend-mode: soft-light;
+    z-index: 1;
+  }
+
+  @keyframes rotateGlobe {
+    from { background-position: 0 0; }
+    to { background-position: -100% 0; }
+  }
+
+  /* --- MINI GLOBO DA TABELA --- */
+  .mini-planet-globe {
+    width: 30px; /* Tamanho do mini globo */
+    height: 30px;
+    border-radius: 50%;
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto; /* Centraliza na célula */
+    box-shadow:
+      inset 0 0 10px rgba(0,0,0,0.8),
+      0 0 5px rgba(88, 166, 255, 0.2);
+    border: 1px solid rgba(88, 166, 255, 0.1);
+  }
+
+  .mini-planet-globe::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 75% 25%, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 50%),
+      radial-gradient(circle at 25% 75%, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0) 50%),
+      radial-gradient(circle at 50% 0%, rgba(0,0,0,0.5) 0%, transparent 35%),
+      radial-gradient(circle at 50% 100%, rgba(0,0,0,0.5) 0%, transparent 35%);
+    z-index: 2;
+    mix-blend-mode: overlay;
+  }
+
+  .mini-planet-globe::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background-image:
+      repeating-linear-gradient(to right,
+        transparent 0px, transparent 12px,
+        rgba(0,0,0,0.4) 12px, rgba(0,0,0,0.4) 12.5px /* Linha mais fina para o mini */
+      ),
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 0.5px, transparent 1px, transparent 3px),
+      repeating-radial-gradient(circle at center, rgba(0,0,0,0.02) 0px, rgba(0,0,0,0.05) 2px, transparent 4px, transparent 8px);
+    
+    background-size: 200% 100%, 200% 100%, 200% 100%;
+    
+    animation: rotateGlobe 15s linear infinite; /* Mini-globo gira mais rápido */
+    mix-blend-mode: soft-light;
+    z-index: 1;
+  }
+  /* --- FIM MINI GLOBO --- */
+
+
+  .exoplanet-info {
+    flex: 2; /* Ocupa mais espaço que o globo */
+    min-width: 350px; /* Aumentei um pouco o min-width */
+    padding-left: 30px; /* Mais padding */
+    border-left: 1px solid #30363d; /* Borda mais escura */
+    display: flex; /* Para organizar melhor os detalhes */
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .exoplanet-info h2 {
+    font-family: 'Montserrat', sans-serif;
+    color: #58a6ff;
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 2.2em;
+    text-align: center;
+    text-shadow: 0 0 8px rgba(88, 166, 255, 0.3);
+  }
+
+  .exoplanet-info-grid {
+    display: grid;
+    grid-template-columns: auto 1fr; /* Duas colunas, a primeira auto, a segunda flexível */
+    gap: 10px 20px; /* Espaço entre linhas e colunas */
+    align-items: baseline; /* Alinha o texto na base */
+  }
+
+  .exoplanet-info p {
+    margin-bottom: 0; /* Remove margem padrão dos parágrafos aqui */
+    line-height: 1.3;
+    font-size: 1.05em;
+    color: #c9d1d9; /* Cor de texto mais suave */
+  }
+
+  .exoplanet-info p strong {
+    font-family: 'Montserrat', sans-serif; /* Rótulos em fonte mais forte */
+    color: #e6edf3;
+    font-weight: 600;
+    white-space: nowrap; /* Impede que o rótulo quebre */
+  }
+
+  /* Responsividade do modal */
+  @media (max-width: 768px) {
+    .modal-content {
+      flex-direction: column;
+      width: 95%;
+      padding: 25px;
+    }
+    .exoplanet-info {
+      border-left: none;
+      padding-left: 0;
+      padding-top: 25px;
+      border-top: 1px solid #30363d;
+      text-align: center;
+    }
+    .exoplanet-info p strong {
+        min-width: unset;
+        display: block; /* Quebra a linha para o valor */
+        margin-bottom: 5px;
+    }
+    .exoplanet-info-grid {
+        grid-template-columns: 1fr; /* Uma única coluna para telas pequenas */
+        text-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+
+<h1>Candidatos a Exoplanetas - Kepler (KOI)</h1>
+<!-- Adicionei os botões de navegação aqui para melhor visualização -->
+<div style="text-align: center; margin-bottom: 20px;">
+  <button><a href="/">Coletar Dados</a></button>
+  <button><a href="/view_data">Ver Dados Coletados</a></button>
+  <button><a href="/tess_api_data">TESS</a></button> <!-- Assumindo que você terá essa rota futuramente -->
+</div>
+
+<div id="carregando">Carregando dados...</div>
+
+<table id="tabela-exoplanetas">
+  <thead></thead>
+  <tbody></tbody>
+</table>
+
+<!-- Modal para detalhes do Exoplaneta -->
+<div id="exoplanetDetailModal" class="modal">
+  <div class="modal-content">
+    <span class="close-button">&times;</span>
+    <div class="globe-container">
+      <div class="planet-globe"></div>
+    </div>
+    <div class="exoplanet-info">
+      <h2 id="modalExoplanetName"></h2>
+      <div id="modalExoplanetDetails" class="exoplanet-info-grid">
+        <!-- Detalhes importantes e probabilidade serão inseridos aqui -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Mapeamento das colunas da API da NASA para as features que o modelo de ML espera
+// Verifique se estes nomes correspondem exatamente aos 'ML_FEATURES' no seu app.py
+const ML_FEATURE_MAPPING = {
+    'koi_kepmag': 'stellar_magnitude',
+    'koi_depth': 'transit_depth',
+    'koi_duration': 'transit_duration', // Atenção: API usa horas, ML espera dias?
+    'koi_period': 'orbital_period',
+    'koi_steff': 'stellar_temp_k'
+};
+
+// Funções para fazer a previsão de probabilidade
+async function predictExoplanetProbability(exoplanetData) {
+    try {
+        const featuresForML = {};
+        for (const apiField in ML_FEATURE_MAPPING) {
+            const mlFeatureName = ML_FEATURE_MAPPING[apiField];
+            // Certifique-se de que os valores são numéricos, ou null se N/A
+            let value = exoplanetData[apiField];
+            if (value === 'N/A' || value === '' || value === undefined) {
+                featuresForML[mlFeatureName] = null; // Envia null se ausente/inválido
+            } else {
+                // Conversão de tipos: a API retorna duração em horas, mas seu modelo pode esperar dias.
+                // Ajuste aqui se necessário. Ex: se o modelo espera em dias, divida por 24:
+                // if (apiField === 'koi_duration') { value = parseFloat(value) / 24; }
+                featuresForML[mlFeatureName] = parseFloat(value);
+            }
+        }
+        
+        const response = await fetch('/api/predict_exoplanet_probability', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(featuresForML)
+        });
+
+        if (!response.ok) {
+            const errorData = await response.json();
+            throw new Error(errorData.error || `Erro HTTP: ${response.status}`);
+        }
+
+        const result = await response.json();
+        return result.probability;
+
+    } catch (error) {
+        console.error("Erro ao calcular probabilidade de exoplaneta:", error);
+        return 'Erro na previsão';
+    }
+}
+
+
+async function carregarExoplanetas() {
+  const tabela = document.getElementById("tabela-exoplanetas");
+  const tabelaBody = tabela.querySelector("tbody");
+  const tabelaHead = tabela.querySelector("thead");
+  const carregando = document.getElementById("carregando");
+  
+  const modal = document.getElementById("exoplanetDetailModal");
+  const closeButton = modal.querySelector(".close-button");
+  const modalExoplanetName = document.getElementById("modalExoplanetName");
+  const modalExoplanetDetails = document.getElementById("modalExoplanetDetails");
+  const planetGlobe = document.querySelector('.planet-globe'); // Referência ao globo
+
+  // Os botões de navegação foram movidos para o HTML estático acima
+  // para que não sejam adicionados múltiplas vezes ao recarregar o script.
+
+
+  const headerTranslations = {
+    'kepid': 'ID Kepler',
+    'kepoi_name': 'Nome KOI',
+    'kepler_name': 'Nome Kepler',
+    'koi_disposition': 'Disposição KOI',
+    'koi_vet_stat': 'Status de Veto',
+    'koi_vet_date': 'Data de Veto',
+    'koi_score': 'Pontuação KOI',
+    'koi_fpflag_nt': 'FP: Não-Trânsito',
+    'koi_fpflag_ss': 'FP: Estrela Binária',
+    'koi_fpflag_co': 'FP: Conflito de Origem',
+    'koi_fpflag_ec': 'FP: Eclipse Binário',
+    'koi_period': 'Período (dias)',
+    'koi_period_err1': 'Erro Período (+)',
+    'koi_period_err2': 'Erro Período (-)',
+    'koi_time0bk': 'Tempo de Trânsito (BJD)',
+    'koi_time0bk_err1': 'Erro Tempo 0 (+)',
+    'koi_time0bk_err2': 'Erro Tempo 0 (-)',
+    'koi_impact': 'Parâmetro de Impacto',
+    'koi_impact_err1': 'Erro Impacto (+)',
+    'koi_impact_err2': 'Erro Impacto (-)',
+    'koi_duration': 'Duração Trânsito (horas)',
+    'koi_duration_err1': 'Erro Duração (+)',
+    'koi_duration_err2': 'Erro Duração (-)',
+    'koi_depth': 'Profundidade Trânsito (ppm)',
+    'koi_depth_err1': 'Erro Profundidade (+)',
+    'koi_depth_err2': 'Erro Profundidade (-)',
+    'koi_prad': 'Raio Planetário (Raio da Terra)',
+    'koi_prad_err1': 'Erro Raio Plan. (+)',
+    'koi_prad_err2': 'Erro Raio Plan. (-)',
+    'koi_teq': 'Temp. Equilíbrio (K)',
+    'koi_teq_err1': 'Erro Temp. Eq. (+)',
+    'koi_teq_err2': 'Erro Temp. Eq. (-)',
+    'koi_insol': 'Fluxo de Insol. (Terras)',
+    'koi_insol_err1': 'Erro Fluxo Insol. (+)',
+    'koi_insol_err2': 'Erro Fluxo Insol. (-)',
+    'koi_model_snr': 'SNR do Modelo',
+    'koi_tce_plnt_num': 'Nº Planeta TCE',
+    'koi_tce_delivname': 'Nome Entrega TCE',
+    'koi_steff': 'Temp. Estrelar Efetiva (K)',
+    'koi_steff_err1': 'Erro Temp. Est. (+)',
+    'koi_steff_err2': 'Erro Temp. Est. (-)',
+    'koi_slogg': 'Log g Estrelar',
+    'koi_slogg_err1': 'Erro Log g (+)',
+    'koi_slogg_err2': 'Erro Log g (-)',
+    'koi_srad': 'Raio Estrelar (Raio do Sol)',
+    'koi_srad_err1': 'Erro Raio Est. (+)',
+    'koi_srad_err2': 'Erro Raio Est. (-)',
+    'ra': 'Ascensão Reta (graus)',
+    'dec': 'Declinação (graus)',
+    'koi_kepmag': 'Magnitude Kepler',
+  };
+
+  const importantFields = [
+    'kepoi_name', 'koi_disposition', 'koi_period', 'koi_prad', 'koi_teq',
+    'koi_depth', 'koi_insol', 'koi_steff', 'koi_srad', 'ra', 'dec', 'koi_kepmag' // Adicione koi_kepmag para o ML
+  ];
+
+  try {
+    // Usando a API diretamente com format=csv e sem especificar 'select' para pegar todas as colunas padrão.
+    const apiUrl = `https://exoplanetarchive.ipac.caltech.edu/cgi-bin/nstedAPI/nph-nstedAPI?table=cumulative&format=csv&where=koi_disposition like 'CANDIDATE'&order=koi_period`;
+    // const proxy = `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`; // Linha original com proxy
+    const proxy = apiUrl; // Tentando acessar diretamente, ou volte para a linha acima se tiver erro CORS
+
+    const resposta = await fetch(proxy);
+    const csvText = await resposta.text();
+
+    // Filtra linhas vazias
+    const linhas = csvText.split("\n").filter(l => l.trim() !== "");
+    carregando.style.display = "none";
+
+    if (linhas.length <= 1) { // Apenas linha de cabeçalho
+      tabelaBody.innerHTML = "<tr><td colspan='100%'>Nenhum dado encontrado.</td></tr>";
+      return;
+    }
+
+    const cabecalhoOriginal = linhas[0].split(",").map(h => h.trim()); // Trim headers
+    
+    // Filtra cabeçalhos que não queremos exibir na tabela principal
+    const headersToExcludeFromTable = [
+      'kepler_name', 'koi_vet_stat', 'koi_vet_date', 'koi_pdisposition', 'koi_fpflag_nt', 'koi_fpflag_ss', 
+      'koi_fpflag_co', 'koi_fpflag_ec', 'koi_disp_prov', 'koi_comment', 'koi_time0', 'koi_time0_err1', 
+      'koi_time0_err2', 'koi_eccen', 'koi_eccen_err1', 'koi_eccen_err2', 'koi_longp', 'koi_longp_err1', 
+      'koi_longp_err2', 'koi_duration_err1', 'koi_duration_err2', 'koi_ingress', 'koi_ingress_err1', 
+      'koi_ingress_err2', 'koi_ror', 'koi_ror_err1', 'koi_ror_err2', 'koi_srho', 'koi_srho_err1', 
+      'koi_srho_err2', 'koi_fittype', 'koi_sma', 'koi_sma_err1', 'koi_sma_err2', 'koi_incl', 
+      'koi_incl_err1', 'koi_incl_err2', 'koi_insol_err1', 'koi_insol_err2', 'koi_dor', 'koi_dor_err1', 
+      'koi_dor_err2', 'koi_limbdark_mod', 'koi_ldm_coeff1', 'koi_ldm_coeff2', 'koi_ldm_coeff3', 
+      'koi_ldm_coeff4', 'koi_parm_prov', 'koi_max_sngle_ev', 'koi_max_mult_ev', 'koi_count', 
+      'koi_num_transits', 'koi_tce_plnt_num', 'koi_tce_delivname', 'koi_quarters', 'koi_trans_mod', 
+      'koi_model_dof', 'koi_model_chisq', 'koi_datalink_dvr', 'koi_datalink_dvs', 'koi_steff_err1', 
+      'koi_steff_err2', 'koi_slogg_err1', 'koi_slogg_err2', 'koi_smet', 'koi_smet_err1', 'koi_smet_err2', 
+      'koi_srad_err1', 'koi_srad_err2', 'koi_smass', 'koi_smass_err1', 'koi_smass_err2', 'koi_sage', 
+      'koi_sage_err1', 'koi_sage_err2', 'koi_sparprov', 'koi_gmag', 'koi_gmag_err', 'koi_rmag', 
+      'koi_rmag_err', 'koi_imag', 'koi_imag_err', 'koi_zmag', 'koi_zmag_err', 'koi_jmag', 'koi_jmag_err', 
+      'koi_hmag', 'koi_hmag_err', 'koi_kmag', 'koi_kmag_err', 'koi_fwm_sra', 'koi_fwm_sra_err', 
+      'koi_fwm_sdec', 'koi_fwm_sdec_err', 'koi_fwm_srao', 'koi_fwm_srao_err', 'koi_fwm_sdeco', 
+      'koi_fwm_sdeco_err', 'koi_fwm_prao', 'koi_fwm_prao_err', 'koi_fwm_pdeco', 'koi_fwm_pdeco_err', 
+      'koi_fwm_stat_sig', 'koi_dicco_mra', 'koi_dicco_mra_err', 'koi_dicco_mdec', 'koi_dicco_mdec_err', 
+      'koi_dicco_msky', 'koi_dicco_msky_err', 'koi_dikco_mra', 'koi_dikco_mra_err', 'koi_dikco_mdec', 
+      'koi_dikco_mdec_err', 'koi_dikco_msky', 'koi_dikco_msky_err', 'ra_err', 'dec_err', 'koi_kepmag_err', 
+      'koi_time0bk_err1', 'koi_time0bk_err2'
+    ];
+
+    const cabecalhoFiltrado = cabecalhoOriginal.filter(col => !headersToExcludeFromTable.includes(col));
+    const cabecalhoTraduzido = cabecalhoFiltrado.map(col => {
+      return headerTranslations[col] || col.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    });
+    
+    // Adiciona o cabeçalho para o mini-globo antes dos outros
+    tabelaHead.innerHTML = "<tr><th></th>" + cabecalhoTraduzido.map(col => `<th>${col}</th>`).join("") + "</tr>";
+
+    const numColunasVisiveis = cabecalhoFiltrado.length;
+    // Ajusta o colspan se não houver dados, contando a nova coluna do globo
+    if (linhas.length <= 1) {
+      tabelaBody.innerHTML = `<tr><td colspan='${numColunasVisiveis + 1}'>Nenhum dado encontrado.</td></tr>`;
+      return;
+    }
+
+    // Processa todas as linhas de dados (excluindo o cabeçalho)
+    const limiteDeLinhas = linhas.length - 1; 
+
+    for (let i = 1; i <= limiteDeLinhas; i++) { 
+      const colunas = linhas[i].split(",").map(c => c.trim()); // Trim data cells
+      const tr = document.createElement("tr");
+      
+      const rowData = {};
+      cabecalhoOriginal.forEach((header, index) => {
+        rowData[header] = colunas[index] !== undefined ? colunas[index] : ''; 
+      });
+
+      // Gera cor aleatória para cada planeta e a armazena no rowData
+      rowData.planetColor = '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
+
+      // Cria o td para o mini-globo
+      const tdGlobe = document.createElement('td');
+      const miniGlobe = document.createElement('div');
+      miniGlobe.classList.add('mini-planet-globe');
+      miniGlobe.style.backgroundColor = rowData.planetColor; // Define a cor do mini-globo
+      tdGlobe.appendChild(miniGlobe);
+      tr.appendChild(tdGlobe); // Adiciona o td do mini-globo à linha primeiro
+
+      // Adiciona as outras colunas de dados de forma segura, apenas as filtradas
+      cabecalhoFiltrado.forEach(header => {
+        const td = document.createElement('td');
+        td.textContent = rowData[header] !== '' ? rowData[header] : 'N/A';
+        tr.appendChild(td);
+      });
+      
+      // Adiciona o event listener à linha inteira
+      tr.addEventListener('click', () => {
+        showExoplanetDetails(rowData);
+      });
+
+      tabelaBody.appendChild(tr);
+    }
+
+    async function showExoplanetDetails(data) { // Função agora é assíncrona
+      // Define a cor do globo do modal com base na cor generada para a linha
+      planetGlobe.style.backgroundColor = data.planetColor;
+
+      modalExoplanetName.textContent = data.kepoi_name || "Candidato Desconhecido";
+      modalExoplanetDetails.innerHTML = ''; // Limpa antes de adicionar
+
+      // Exibe os campos importantes
+      for (const field of importantFields) {
+        const translatedHeader = headerTranslations[field] || field.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+        const value = data[field] || "N/A";
+        
+        const strongElement = document.createElement('strong');
+        strongElement.textContent = `${translatedHeader}:`;
+        modalExoplanetDetails.appendChild(strongElement);
+
+        const spanElement = document.createElement('span');
+        spanElement.textContent = value;
+        modalExoplanetDetails.appendChild(spanElement);
+      }
+
+      // Adiciona a probabilidade de ser um exoplaneta
+      const probStrong = document.createElement('strong');
+      probStrong.textContent = "Probabilidade (ML):";
+      modalExoplanetDetails.appendChild(probStrong);
+      
+      const probSpan = document.createElement('span');
+      probSpan.textContent = 'Calculando...'; // Exibe um status enquanto calcula
+      modalExoplanetDetails.appendChild(probSpan);
+
+      // CHAMA A FUNÇÃO DE PREVISÃO DE ML
+      const probability = await predictExoplanetProbability(data);
+      if (typeof probability === 'number') {
+          probSpan.textContent = `${(probability * 100).toFixed(2)}%`;
+          // Opcional: mude a cor com base na probabilidade
+          probSpan.style.color = probability > 0.7 ? '#4CAF50' : (probability > 0.3 ? '#FFC107' : '#F44336');
+      } else {
+          probSpan.textContent = probability; // Exibirá 'Erro na previsão'
+          probSpan.style.color = '#F44336';
+      }
+
+      modal.classList.add('show'); // Adiciona classe para mostrar com transição
+    }
+
+    // Event listener para fechar o modal
+    closeButton.addEventListener('click', () => {
+      modal.classList.remove('show'); // Remove classe para esconder com transição
+    });
+
+    // Fechar o modal ao clicar fora do conteúdo
+    window.addEventListener('click', (event) => {
+      if (event.target == modal) {
+        modal.classList.remove('show');
+      }
+    });
+
+  } catch (erro) {
+    console.error("Erro ao carregar exoplanetas:", erro);
+    carregando.style.display = "none";
+    // Ajusta o colspan do erro, já que adicionamos uma coluna para o globo
+    const numColunasErro = (tabelaHead.querySelector('tr') ? tabelaHead.querySelector('tr').children.length : 0) || 1;
+    tabelaBody.innerHTML = `<tr><td colspan='${numColunasErro}'>Não foi possível carregar os dados. Verifique sua conexão ou tente novamente mais tarde.</td></tr>`;
+  }
+}
+
+carregarExoplanetas();
+</script>
+
+</body>
+</html>

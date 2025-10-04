@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exoplanetas de Kepler</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Possíveis Exoplanetas de Kepler</h1>
+        <p>Clique em um exoplaneta na lista para ver mais detalhes e a probabilidade de ser um exoplaneta (calculada por ML simulada).</p>
+    </header>
+
+    <main>
+        <div class="container">
+            <h2>Lista de Objetos de Interesse Kepler (KOIs)</h2>
+            <ul id="exoplanet-list">
+                <!-- A lista de exoplanetas será carregada aqui via JavaScript -->
+                <li class="loading">Carregando exoplanetas...</li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- O Modal -->
+    <div id="exoplanet-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h2 id="modal-name"></h2>
+            <p><strong>Status:</strong> <span id="modal-status"></span></p>
+            <p><strong>Período Orbital:</strong> <span id="modal-period"></span> dias</p>
+            <p><strong>Raio Planetário:</strong> <span id="modal-radius"></span> Raios da Terra</p>
+            <p><strong>Temperatura de Equilíbrio:</strong> <span id="modal-temp"></span> K</p>
+            <p><strong>Ano de Descoberta:</strong> <span id="modal-year"></span></p>
+            <p><strong>Distância Estelar:</strong> <span id="modal-distance"></span> anos-luz</p>
+            <p class="ml-prob">
+                <strong>Probabilidade de Ser Exoplaneta (ML):</strong> 
+                <span id="modal-probability" class="probability-value"></span>
+            </p>
+            <div class="probability-bar-container">
+                <div id="probability-bar" class="probability-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
